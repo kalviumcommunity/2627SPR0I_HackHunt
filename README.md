@@ -56,8 +56,63 @@ The service-baseline action uses the existing coordinator workflow from the [pro
 - Build and run the existing application with Docker Compose.
 - Automate testing and builds using GitHub Actions.
 - Deploy the application using Render.
+- Keep environment-specific configuration separate from the Docker image.
 
-## Run locally with Docker Compose
+## 5. Environment-Specific Configuration
+
+HackHunt uses the same Docker image for different environments. Environment-specific values are supplied at runtime, so changing from local development to the hosted environment does not require rebuilding the application image.
+
+### Configuration Files
+
+| File | Purpose |
+|---|---|
+| `.env.local.example` | Template for local development configuration |
+| `.env.demo.example` | Template for hosted/demo environment configuration |
+| `.env.local` | Private local configuration; not committed |
+| `.env.demo` | Private demo configuration; not committed |
+| `backend/.env.example` | Template for running the backend directly |
+
+The example files contain placeholders only. Copy the relevant example file and provide the actual values in the resulting private environment file. Never commit real passwords, tokens, hashes, or database URLs.
+
+### Environment Variables
+
+| Variable | Purpose |
+|---|---|
+| `PORT` | Port used by the API |
+| `NODE_ENV` | Application environment, such as development or production |
+| `DATABASE_URL` | PostgreSQL connection URL |
+| `POSTGRES_DB` | PostgreSQL database name |
+| `POSTGRES_USER` | PostgreSQL username |
+| `POSTGRES_PASSWORD` | PostgreSQL password |
+| `COORDINATOR_USERNAME` | Coordinator login username |
+| `COORDINATOR_PASSWORD_HASH` | Bcrypt hash of the coordinator password |
+| `COORDINATOR_JWT_SECRET` | Secret used to sign authentication tokens |
+
+### Local Configuration
+
+For local development, copy `.env.local.example` to `.env.local` and fill in the local configuration values.
+
+```powershell
+Copy-Item .env.local.example .env.local
+```
+
+### Hosted/Demo Configuration
+
+For the hosted environment, `.env.demo.example` provides the configuration template. The actual hosted values are supplied through the deployment platform's environment-variable settings.
+
+For the Render deployment, configure the required variables in the service's Environment settings. Use the hosted PostgreSQL connection URL for `DATABASE_URL`.
+
+Do not commit the actual hosted environment values or share them in screenshots or recordings.
+
+### Switching Environments
+
+The Docker image is built and published once. To switch environments, supply the appropriate environment configuration at runtime.
+
+The local environment uses `.env.local`. The hosted environment uses the variables configured in Render.
+
+The application image does not need to be rebuilt just to change environment variables or database connection details.
+
+## 6. Run Locally with Docker Compose
 
 ### Prerequisites
 
@@ -68,10 +123,12 @@ The service-baseline action uses the existing coordinator workflow from the [pro
 From the repository root, create the ignored Compose environment file:
 
 ```powershell
-Copy-Item .env.example .env
+Copy-Item .env.local.example .env.local
 ```
 
-Set a local PostgreSQL password in `POSTGRES_PASSWORD` and the matching `DATABASE_URL`. Set a coordinator username, password hash, and long random `COORDINATOR_JWT_SECRET`. Generate a password hash from the backend folder:
+Set a local PostgreSQL password in `POSTGRES_PASSWORD` and the matching `DATABASE_URL`. Set a coordinator username, password hash, and long random `COORDINATOR_JWT_SECRET`.
+
+Generate a password hash from the backend folder:
 
 ```powershell
 cd backend
@@ -79,7 +136,7 @@ npm run hash-password -- "your-coordinator-password"
 cd ..
 ```
 
-Copy the printed hash into `COORDINATOR_PASSWORD_HASH` in the root `.env`, keeping it single-quoted so Compose does not expand the `$` characters in the hash. The example values are for local setup only; do not commit `.env`.
+Copy the printed hash into `COORDINATOR_PASSWORD_HASH` in the root `.env.local`, keeping it single-quoted so Compose does not expand the `$` characters in the hash. The example values are for local setup only; do not commit `.env.local`.
 
 ### Install, migrate, and start
 
@@ -88,22 +145,22 @@ The Docker Compose configuration starts both services:
 - **app:** The HackHunt Node.js API, available on port `5000` by default.
 - **postgres:** The PostgreSQL database.
 
-Compose reads configuration values, including `PORT`, `DATABASE_URL`, and PostgreSQL credentials, from the root `.env` file. The API connects to PostgreSQL using the Compose service hostname `postgres`.
+Compose reads configuration values, including `PORT`, `DATABASE_URL`, and PostgreSQL credentials, from `.env.local`. The API connects to PostgreSQL using the Compose service hostname `postgres`.
 
 Database records are persisted in the `postgres_data` named volume, so they remain available even after containers are stopped or recreated.
 
 From the repository root, run:
 
 ```powershell
-docker compose up -d --build
+docker compose --env-file .env.local up -d --build
 ```
 
-This single command builds and starts both the API and PostgreSQL services.
+This command builds and starts both the API and PostgreSQL services.
 
 To apply database migrations:
 
 ```powershell
-docker compose exec app npm run db:migrate
+docker compose --env-file .env.local exec app npm run db:migrate
 ```
 
 The app also applies this idempotent migration automatically at startup.
@@ -111,7 +168,7 @@ The app also applies this idempotent migration automatically at startup.
 To seed the opportunity board:
 
 ```powershell
-docker compose exec app npm run seed
+docker compose --env-file .env.local exec app npm run seed
 ```
 
 The API health endpoint is available at:
@@ -135,15 +192,15 @@ npm ci --prefix backend
 For that mode, configure `DATABASE_URL` in `backend/.env` with `localhost` as the database host; PostgreSQL must already be running. Start the database from the repository root with:
 
 ```powershell
-docker compose up -d postgres
+docker compose --env-file .env.local up -d postgres
 ```
 
-Docker Desktop must be running, and the root `.env` must be configured as described above. The Compose service hostname `postgres` is only for connections from containers, not from Node running directly on Windows.
+Docker Desktop must be running, and the root `.env.local` must be configured as described above. The Compose service hostname `postgres` is only for connections from containers, not from Node running directly on Windows.
 
 To stop the containers without deleting persistent database records, run:
 
 ```powershell
-docker compose down
+docker compose --env-file .env.local down
 ```
 
 Do not add `-v` if you want to preserve the `postgres_data` volume.
@@ -206,7 +263,7 @@ Example successful response:
 Run the backend tests against the Compose PostgreSQL test database in PowerShell:
 
 ```powershell
-docker compose exec postgres createdb -U hackhunt hackhunt_test
+docker compose --env-file .env.local exec postgres createdb -U hackhunt hackhunt_test
 $env:TEST_DATABASE_URL = "postgresql://hackhunt:your-local-password@127.0.0.1:5432/hackhunt_test"
 npm test --prefix backend
 Remove-Item Env:TEST_DATABASE_URL
@@ -219,12 +276,18 @@ To start the existing frontend, run `npm install --prefix frontend` and then `np
 To confirm PostgreSQL history, run:
 
 ```powershell
-docker compose exec postgres psql -U hackhunt -d hackhunt -c "SELECT opportunity_id, last_checked, rechecked_at FROM opportunity_rechecks ORDER BY id DESC LIMIT 5;"
+docker compose --env-file .env.local exec postgres psql -U hackhunt -d hackhunt -c "SELECT opportunity_id, last_checked, rechecked_at FROM opportunity_rechecks ORDER BY id DESC LIMIT 5;"
 ```
 
-To verify data survives an app restart, run `docker compose restart app`, then repeat the API request or SQL query.
+To verify data survives an app restart, run:
 
-To stop the containers without deleting persistent records, run `docker compose down` (do not add `-v`).
+```powershell
+docker compose --env-file .env.local restart app
+```
+
+Then repeat the API request or SQL query.
+
+To stop the containers without deleting persistent records, run `docker compose --env-file .env.local down` (do not add `-v`).
 
 ## 7. Demo Link
 

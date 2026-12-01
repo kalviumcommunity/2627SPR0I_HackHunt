@@ -4,6 +4,7 @@ require('dotenv').config();
 const app = require('./app');
 const { migrate } = require('./db/migrate');
 const { closePool } = require('./db/pool');
+const { logDatabaseFailure } = require('./utils/databaseErrors');
 
 const REQUIRED_ENV_VARS = [
   'DATABASE_URL',
@@ -42,17 +43,10 @@ async function start() {
 
 if (require.main === module) {
   start().catch((error) => {
-    if (
-      error.code === 'ECONNREFUSED' ||
-      (Array.isArray(error.errors) &&
-        error.errors.some((connectionError) => connectionError.code === 'ECONNREFUSED'))
-    ) {
-      console.error(
-        'PostgreSQL is not accepting connections. Start Docker Desktop, then run "docker compose up -d postgres" from the repository root. For Node running on Windows, backend/.env must use localhost:5432 in DATABASE_URL.'
-      );
+    if (!logDatabaseFailure(error)) {
+      console.error(error.message);
     }
 
-    console.error(error.message);
     process.exitCode = 1;
   });
 }

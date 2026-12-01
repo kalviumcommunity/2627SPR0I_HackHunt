@@ -330,9 +330,12 @@ describe('coordinator authentication and admin opportunities API', () => {
 
     try {
       const response = await agent.put(`/api/admin/opportunities/${record._id}/recheck`);
+      const privateLog = logError.mock.calls.map(([line]) => String(line)).join('\n');
 
       expect(response.status).toBe(503);
-      expect(response.body.error.message).toBe('Could not save opportunity re-check');
+      expect(response.body.error.message).toBe('Service temporarily unavailable. Please try again later.');
+      expect(privateLog).toContain('dependency=PostgreSQL');
+      expect(privateLog).toContain('failure=database_operation_failed');
       const unchanged = await findById(record._id);
       expect(unchanged.lastChecked).toBe(new Date('2026-11-01T00:00:00.000Z').toISOString());
     } finally {

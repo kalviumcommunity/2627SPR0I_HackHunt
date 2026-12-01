@@ -10,9 +10,11 @@
     "db:migrate": "node db/migrate.js",
     "lint": "oxlint",
     "hash-password": "node scripts/hash-password.js",
+    "check:secrets": "node scripts/check-secrets.js",
     "test": "jest --runInBand"
   },
   "dependencies": {
+    "bcrypt": "^6.0.0",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "dotenv": "^16.4.7",
@@ -25,8 +27,8 @@
   "devDependencies": {
     "jest": "^29.7.0",
     "nodemon": "^3.1.9",
-    "pg-mem": "^3.0.5",
     "oxlint": "^1.93.0",
+    "pg-mem": "^3.0.5",
     "supertest": "^7.0.0"
   }
 }

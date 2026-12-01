@@ -4,9 +4,10 @@ const helmet = require('helmet');
 const authRoutes = require('./routes/auth');
 const adminOpportunityRoutes = require('./routes/adminOpportunities');
 const opportunityRoutes = require('./routes/opportunities');
-const { PersistenceError } = require('./db/recheckStore');
+const { getDatabaseFailure, logDatabaseFailure } = require('./utils/databaseErrors');
 
 const app = express();
+const DATABASE_UNAVAILABLE_MESSAGE = 'Service temporarily unavailable. Please try again later.';
 
 app.use(helmet());
 app.use(express.json({ limit: '100kb' }));
@@ -34,19 +35,12 @@ app.use((err, req, res, next) => {
     return res.status(413).json({ error: { message: 'Request body too large' } });
   }
 
-  if (err instanceof PersistenceError) {
-    console.error(err);
-    return res.status(503).json({ error: { message: 'Could not save opportunity re-check' } });
+  if (getDatabaseFailure(err)) {
+    logDatabaseFailure(err);
+    return res.status(503).json({ error: { message: DATABASE_UNAVAILABLE_MESSAGE } });
   }
 
   console.error(err);
-  if (
-    ['ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'ENOTFOUND', 'EHOSTUNREACH'].includes(err.code)
-    || (typeof err.code === 'string' && (err.code.startsWith('08') || err.code.startsWith('53')))
-    || err.code === '57P01'
-  ) {
-    return res.status(503).json({ error: { message: 'Database is temporarily unavailable' } });
-  }
   return res.status(500).json({ error: { message: 'Internal server error' } });
 });
 

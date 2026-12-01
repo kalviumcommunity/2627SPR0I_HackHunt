@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const { getPool } = require('./pool');
 const { startOfToday } = require('../utils/dates');
+const { logDatabaseFailure } = require('../utils/databaseErrors');
 
 const validTypes = ['hackathon', 'contest', 'fellowship', 'other'];
 const validModes = ['online', 'offline', 'hybrid'];
@@ -159,7 +160,7 @@ async function replaceAll(inputs) {
     try {
       await client.query('ROLLBACK');
     } catch (rollbackError) {
-      console.error('Failed to roll back opportunity seed:', rollbackError);
+      logDatabaseFailure(rollbackError, 'rollback_failed');
     }
     throw error;
   } finally {

@@ -1,5 +1,6 @@
 const { getPool } = require('./pool');
 const { toApi, COLUMNS } = require('./opportunityStore');
+const { logDatabaseFailure } = require('../utils/databaseErrors');
 
 class PersistenceError extends Error {
   constructor(message, cause) {
@@ -46,7 +47,7 @@ async function recheckOpportunity(opportunityId, lastChecked) {
     try {
       await client.query('ROLLBACK');
     } catch (rollbackError) {
-      console.error('Failed to roll back opportunity re-check:', rollbackError);
+      logDatabaseFailure(rollbackError, 'rollback_failed');
     }
     throw new PersistenceError('Could not persist opportunity re-check', error);
   } finally {

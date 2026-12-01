@@ -289,6 +289,36 @@ Then repeat the API request or SQL query.
 
 To stop the containers without deleting persistent records, run `docker compose --env-file .env.local down` (do not add `-v`).
 
+## Database outage handling and secret check
+
+To simulate a local PostgreSQL outage while keeping the API running, stop only the local Compose database service:
+
+```powershell
+docker compose --env-file .env.local stop postgres
+```
+
+Database-backed API requests return HTTP `503` with the generic message `Service temporarily unavailable. Please try again later.` The server log contains a redacted diagnostic, for example:
+
+```text
+[ERROR] dependency=PostgreSQL failure=connection_refused environment=local
+```
+
+Restore local PostgreSQL after the test with `docker compose --env-file .env.local start postgres`. Do not use the outage procedure with a configuration pointing to the hosted/demo database.
+
+Run the staged-file secret check before committing:
+
+```powershell
+npm run check:secrets --prefix backend
+```
+
+To run it automatically as a Git pre-commit hook, configure the repository hooks directory once:
+
+```powershell
+git config core.hooksPath .githooks
+```
+
+The check uses pattern matching and cannot identify every possible secret. Encoded, obfuscated, dynamically assembled, or unusual secrets may bypass it, and it may produce false positives. It is not a replacement for dedicated secret scanning or proper secret management.
+
 ## 7. Demo Link
 
 **Live Demo:** [Deployed URL]

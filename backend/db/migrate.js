@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { getPool, closePool } = require('./pool');
+const { logDatabaseFailure } = require('../utils/databaseErrors');
 
 const migrationsDirectory = path.join(__dirname, 'migrations');
 
@@ -20,7 +21,9 @@ if (require.main === module) {
   migrate()
     .then(() => console.log('Database migrations completed'))
     .catch((error) => {
-      console.error('Database migration failed:', error);
+      if (!logDatabaseFailure(error)) {
+        console.error('Database migration failed');
+      }
       process.exitCode = 1;
     })
     .finally(closePool);

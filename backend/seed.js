@@ -2,6 +2,7 @@ require('dotenv').config();
 
 const { replaceAll } = require('./db/opportunityStore');
 const { closePool } = require('./db/pool');
+const { logDatabaseFailure } = require('./utils/databaseErrors');
 const { startOfToday } = require('./utils/dates');
 
 function addDays(date, days) {
@@ -126,7 +127,9 @@ if (require.main === module) {
       console.log(`Seeded ${opportunities.length} opportunities`);
     })
     .catch((error) => {
-      console.error('Failed to seed opportunities', error);
+      if (!logDatabaseFailure(error)) {
+        console.error('Failed to seed opportunities');
+      }
       process.exitCode = 1;
     });
 }

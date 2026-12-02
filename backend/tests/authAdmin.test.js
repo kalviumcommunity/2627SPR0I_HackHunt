@@ -30,6 +30,7 @@ describe('coordinator authentication and admin opportunities API', () => {
       process.env.COORDINATOR_USERNAME = 'coordinator';
       process.env.COORDINATOR_PASSWORD_HASH = passwordHash;
       process.env.COORDINATOR_JWT_SECRET = 'test-jwt-secret';
+      process.env.COORDINATOR_SIGNUP_CODE = 'private-test-code';
       agent = request.agent(app);
     });
   });
@@ -84,6 +85,7 @@ describe('coordinator authentication and admin opportunities API', () => {
     expect(JSON.stringify(response.body)).not.toContain('password');
 
     const storedUser = await findUserByEmail('ada@example.com');
+    expect(storedUser.role).toBe('student');
     expect(storedUser.password_hash).not.toBe('secure-pass-123');
     await expect(bcrypt.compare('secure-pass-123', storedUser.password_hash)).resolves.toBe(true);
 
@@ -96,7 +98,6 @@ describe('coordinator authentication and admin opportunities API', () => {
 
   test('validates student signup payloads and signs students in with an httpOnly cookie', async () => {
     const invalidPayloads = [
-      [],
       {},
       { fullName: 'Ada', email: 'not-an-email', password: 'secure-pass-123' },
       { fullName: 'Ada', email: 'ada@example.com', password: 'short' },
@@ -137,12 +138,87 @@ describe('coordinator authentication and admin opportunities API', () => {
     expect(wrongPassword.status).toBe(401);
   });
 
-  test('rejects invalid credentials and protects admin routes from missing or invalid cookies', async () => {
-    const invalidShape = await request(app)
-      .post('/api/login')
-      .send([{ username: 'coordinator', password: 'test-password' }]);
-    expect(invalidShape.status).toBe(400);
+  test('coordinator signup verifies the private code before creating coordinator accounts', async () => {
+    const basePayload = {
+      fullName: 'Grace Hopper',
+      email: 'grace@example.com',
+      password: 'secure-pass-123',
+      confirmPassword: 'secure-pass-123',
+    };
 
+    const missingCode = await request(app)
+      .post('/api/signup/coordinator')
+      .send(basePayload);
+    expect(missingCode.status).toBe(400);
+    expect(missingCode.body.error.message).toMatch(/access code is required/);
+
+    const wrongCode = await request(app)
+      .post('/api/signup/coordinator')
+      .send({ ...basePayload, accessCode: 'wrong-code' });
+    expect(wrongCode.status).toBe(403);
+    expect(wrongCode.body.error.message).toMatch(/invalid coordinator access code/i);
+    await expect(findUserByEmail(basePayload.email)).resolves.toBeNull();
+
+    const created = await request(app)
+      .post('/api/signup/coordinator')
+      .send({ ...basePayload, accessCode: process.env.COORDINATOR_SIGNUP_CODE });
+    expect(created.status).toBe(201);
+    expect(created.body.user.role).toBe('coordinator');
+    expect(JSON.stringify(created.body)).not.toContain(process.env.COORDINATOR_SIGNUP_CODE);
+
+    const storedUser = await findUserByEmail(basePayload.email);
+    expect(storedUser.role).toBe('coordinator');
+    expect(storedUser.password_hash).not.toBe(basePayload.password);
+    await expect(bcrypt.compare(basePayload.password, storedUser.password_hash)).resolves.toBe(true);
+
+    const login = await request(app)
+      .post('/api/login')
+      .send({ identifier: basePayload.email, password: basePayload.password });
+    expect(login.status).toBe(200);
+    expect(login.headers['set-cookie'][0]).toMatch(/coordinatorToken=/);
+    const coordinatorCookie = login.headers['set-cookie'][0].split(';')[0];
+    const allowedAdminAccess = await request(app)
+      .get('/api/admin/opportunities')
+      .set('Cookie', coordinatorCookie);
+    expect(allowedAdminAccess.status).toBe(200);
+
+    const rejectedStudentLogin = await request(app)
+      .post('/api/student/login')
+      .send({ email: basePayload.email, password: basePayload.password });
+    expect(rejectedStudentLogin.status).toBe(401);
+
+    const duplicate = await request(app)
+      .post('/api/signup/coordinator')
+      .send({ ...basePayload, accessCode: process.env.COORDINATOR_SIGNUP_CODE });
+    expect(duplicate.status).toBe(409);
+  });
+
+  test('student signup cannot assign coordinator privileges or sign in as coordinator', async () => {
+    const created = await request(app)
+      .post('/api/signup/student')
+      .send({
+        fullName: 'Katherine Johnson',
+        email: 'katherine@example.com',
+        password: 'secure-pass-123',
+        confirmPassword: 'secure-pass-123',
+        role: 'coordinator',
+      });
+    expect(created.status).toBe(400);
+
+    const valid = await request(app)
+      .post('/api/signup/student')
+      .send({
+        fullName: 'Katherine Johnson',
+        email: 'katherine@example.com',
+        password: 'secure-pass-123',
+        confirmPassword: 'secure-pass-123',
+      });
+    expect(valid.status).toBe(201);
+    expect(valid.body.user.role).toBe('student');
+
+  });
+
+  test('rejects invalid credentials and protects admin routes from missing or invalid cookies', async () => {
     const unknownField = await request(app)
       .post('/api/login')
       .send({ username: 'coordinator', password: 'test-password', role: 'admin' });

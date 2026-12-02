@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 function CoordinatorLoginPage() {
-  const [username, setUsername] = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
   async function handleSubmit(event) {
@@ -18,12 +19,12 @@ function CoordinatorLoginPage() {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ identifier, password }),
       });
 
       if (!response.ok) {
         let message = response.status === 401
-          ? 'Incorrect username or password.'
+          ? 'Incorrect email or username and password.'
           : 'Sign-in failed. Please try again.';
         try {
           const body = await response.json();
@@ -51,15 +52,18 @@ function CoordinatorLoginPage() {
         <p className="eyebrow">COORDINATOR PORTAL</p>
         <h1>Welcome back.</h1>
         <p className="login-copy">Sign in to manage HackHunt opportunities.</p>
+        {searchParams.get('registered') === '1' && (
+          <p className="auth-success" role="status">Your coordinator account is ready. Sign in to continue.</p>
+        )}
         <form onSubmit={handleSubmit}>
-          <label htmlFor="username">Username</label>
+          <label htmlFor="coordinator-identifier">Email address or username</label>
           <input
-            id="username"
-            name="username"
+            id="coordinator-identifier"
+            name="identifier"
             type="text"
             autoComplete="username"
-            value={username}
-            onChange={(event) => setUsername(event.target.value)}
+            value={identifier}
+            onChange={(event) => setIdentifier(event.target.value)}
             required
           />
           <label htmlFor="password">Password</label>
@@ -77,6 +81,9 @@ function CoordinatorLoginPage() {
           </button>
         </form>
         {error && <p className="login-error" role="alert">{error}</p>}
+        <p className="auth-switch">
+          Need a coordinator account? <Link to="/signup/coordinator">Sign up</Link>
+        </p>
         <Link className="back-link" to="/">← Back to opportunities</Link>
       </section>
     </main>

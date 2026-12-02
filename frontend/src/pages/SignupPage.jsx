@@ -1,11 +1,14 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 
 function SignupPage() {
+  const { role } = useParams();
+  const signupRole = role === 'student' || role === 'coordinator' ? role : '';
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [accessCode, setAccessCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [errors, setErrors] = useState({});
@@ -25,6 +28,9 @@ function SignupPage() {
       nextErrors.password = 'Password must be 72 bytes or fewer.';
     }
     if (password !== confirmPassword) nextErrors.confirmPassword = 'Passwords do not match.';
+    if (signupRole === 'coordinator' && !accessCode) {
+      nextErrors.accessCode = 'Enter the coordinator access code.';
+    }
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   }
@@ -32,15 +38,17 @@ function SignupPage() {
   async function handleSubmit(event) {
     event.preventDefault();
     setServerError('');
-    if (!validate()) return;
+    if (!validate() || !signupRole) return;
 
     setSubmitting(true);
     try {
-      const response = await fetch('/api/signup', {
+      const payload = { fullName, email, password, confirmPassword };
+      if (signupRole === 'coordinator') payload.accessCode = accessCode;
+      const response = await fetch(`/api/signup/${signupRole}`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fullName, email, password }),
+        body: JSON.stringify(payload),
       });
 
       if (!response.ok) {
@@ -57,7 +65,10 @@ function SignupPage() {
         return;
       }
 
-      navigate('/login?registered=1', { replace: true });
+      navigate(
+        signupRole === 'coordinator' ? '/admin/login?registered=1' : '/login?registered=1',
+        { replace: true }
+      );
     } catch {
       setServerError('Unable to reach HackHunt. Check your connection and try again.');
     } finally {
@@ -65,12 +76,47 @@ function SignupPage() {
     }
   }
 
+  if (!signupRole) {
+    return (
+      <main className="login-page">
+        <section className="login-card signup-card">
+          <p className="eyebrow">JOIN HACKHUNT</p>
+          <h1>Create your account.</h1>
+          <p className="login-copy">Choose the account type you need.</p>
+          <div className="signup-options">
+            <Link className="signup-option" to="/signup/student">
+              <strong>Student</strong>
+              <span>Discover opportunities for your next project.</span>
+            </Link>
+            <Link className="signup-option" to="/signup/coordinator">
+              <strong>Coordinator</strong>
+              <span>Manage opportunities with an authorized access code.</span>
+            </Link>
+          </div>
+          <p className="auth-switch">
+            Already have an account? <Link to="/login">Sign in</Link>
+          </p>
+          <Link className="back-link" to="/">← Back to opportunities</Link>
+        </section>
+      </main>
+    );
+  }
+
+  const isCoordinator = signupRole === 'coordinator';
   return (
     <main className="login-page">
       <section className="login-card signup-card">
         <p className="eyebrow">JOIN HACKHUNT</p>
-        <h1>Create your account.</h1>
-        <p className="login-copy">Save time finding opportunities built for you.</p>
+        <h1>{isCoordinator ? 'Coordinator signup.' : 'Student signup.'}</h1>
+        <p className="login-copy">
+          {isCoordinator
+            ? 'Create a coordinator account to manage opportunities.'
+            : 'Create an account to find opportunities built for you.'}
+        </p>
+        <nav className="signup-role-switch" aria-label="Signup type">
+          <Link className={!isCoordinator ? 'selected' : ''} to="/signup/student">Student</Link>
+          <Link className={isCoordinator ? 'selected' : ''} to="/signup/coordinator">Coordinator</Link>
+        </nav>
         <form onSubmit={handleSubmit} noValidate>
           <label htmlFor="signup-name">Full name</label>
           <input
@@ -156,6 +202,28 @@ function SignupPage() {
             <span className="field-error" id="signup-confirm-error">{errors.confirmPassword}</span>
           )}
 
+          {isCoordinator && (
+            <>
+              <label htmlFor="signup-access-code">Coordinator access code</label>
+              <input
+                id="signup-access-code"
+                name="accessCode"
+                type="password"
+                autoComplete="off"
+                value={accessCode}
+                onChange={(event) => setAccessCode(event.target.value)}
+                aria-invalid={Boolean(errors.accessCode)}
+                aria-describedby={errors.accessCode ? 'signup-access-code-error' : 'signup-access-code-help'}
+                required
+              />
+              {errors.accessCode
+                ? <span className="field-error" id="signup-access-code-error">{errors.accessCode}</span>
+                : <span className="field-hint" id="signup-access-code-help">
+                  Request this code privately from a HackHunt administrator.
+                </span>}
+            </>
+          )}
+
           {serverError && <p className="login-error" role="alert">{serverError}</p>}
           <button className="login-submit" type="submit" disabled={submitting}>
             {submitting && <span className="loading-spinner" aria-hidden="true" />}
@@ -163,8 +231,9 @@ function SignupPage() {
           </button>
         </form>
         <p className="auth-switch">
-          Already have an account? <Link to="/login">Sign in</Link>
+          Already have an account? <Link to={isCoordinator ? '/admin/login' : '/login'}>Sign in</Link>
         </p>
+        <Link className="back-link" to="/">← Back to opportunities</Link>
       </section>
     </main>
   );

@@ -421,6 +421,64 @@ main {
   width: min(460px, 100%);
 }
 
+.signup-options {
+  display: grid;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.signup-option {
+  display: grid;
+  gap: 6px;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.signup-option:hover {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.signup-option strong {
+  font-size: 15px;
+}
+
+.signup-option span {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.signup-role-switch {
+  display: flex;
+  gap: 8px;
+  margin-top: 22px;
+  padding: 4px;
+  border-radius: 9px;
+  background: var(--surface);
+}
+
+.signup-role-switch a {
+  flex: 1;
+  padding: 9px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.signup-role-switch a.selected {
+  color: var(--accent);
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(34 29 75 / 10%);
+}
+
 .signup-card form {
   gap: 7px;
 }

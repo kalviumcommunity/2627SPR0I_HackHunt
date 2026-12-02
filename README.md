@@ -87,6 +87,7 @@ The example files contain placeholders only. Copy the relevant example file and 
 | `COORDINATOR_USERNAME` | Coordinator login username |
 | `COORDINATOR_PASSWORD_HASH` | Bcrypt hash of the coordinator password |
 | `COORDINATOR_JWT_SECRET` | Secret used to sign authentication tokens |
+| `COORDINATOR_SIGNUP_CODE` | Private code required for coordinator self-registration |
 
 ### Local Configuration
 
@@ -127,6 +128,7 @@ Copy-Item .env.local.example .env.local
 ```
 
 Set a local PostgreSQL password in `POSTGRES_PASSWORD` and the matching `DATABASE_URL`. Set a coordinator username, password hash, and long random `COORDINATOR_JWT_SECRET`.
+Set `COORDINATOR_SIGNUP_CODE` to a separate, strong random value in the ignored `.env.local` file. Share this code privately with authorized coordinators only; never put the real code in a tracked file or share it publicly. For Render, configure the same variable privately in the service's Environment settings.
 
 Generate a password hash from the backend folder:
 
@@ -208,6 +210,8 @@ Do not add `-v` if you want to preserve the `postgres_data` volume.
 ### Student accounts
 
 The app applies the users-table migration automatically at startup. Student signup stores a bcrypt hash in PostgreSQL, rejects duplicate email addresses, and redirects to student sign-in after registration. Sign-in sets an HTTP-only `studentToken` cookie. Student auth uses the existing `COORDINATOR_JWT_SECRET`; no additional secret is required.
+
+The signup page provides separate Student and Coordinator options. Coordinator signup requires `COORDINATOR_SIGNUP_CODE`; the server checks it before saving the account and assigns the coordinator role. Student signup always assigns the student role. Share the signup code privately with authorized coordinators only. Coordinators created through signup use the existing coordinator sign-in page with their email and password. Existing environment-provisioned coordinator username/password login remains supported.
 
 ```http
 POST /api/signup

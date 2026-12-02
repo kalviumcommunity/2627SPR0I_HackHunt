@@ -46,3 +46,7 @@ Result: The image was pulled from Docker Hub. The container printed "Hello from 
    ```
 5. Run `docker run --rm hello-world`. It must print the hello message and exit.
 6. If a command is missing, install it and tell the team before starting work.
+
+## Coordinator signup
+
+Set `COORDINATOR_SIGNUP_CODE` in the ignored local environment file (for example, `.env.local`) before starting the API. Choose a secure random value and share it privately with authorized coordinators only. For a hosted deployment, configure it in the service's private environment settings. Do not commit the real value or include it in screenshots or public messages.

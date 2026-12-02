@@ -25,6 +25,7 @@ function App() {
         <Routes>
           <Route path="/" element={<StudentPage />} />
           <Route path="/signup" element={<SignupPage />} />
+          <Route path="/signup/:role" element={<SignupPage />} />
           <Route path="/login" element={<StudentLoginPage />} />
           <Route path="/admin/login" element={<CoordinatorLoginPage />} />
           <Route path="/admin" element={<CoordinatorDashboardPage />} />

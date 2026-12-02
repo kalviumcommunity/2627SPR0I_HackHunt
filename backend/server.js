@@ -7,11 +7,9 @@ const { closePool } = require('./db/pool');
 
 const REQUIRED_ENV_VARS = [
   'DATABASE_URL',
-  'COORDINATOR_USERNAME',
-  'COORDINATOR_PASSWORD_HASH',
   'COORDINATOR_JWT_SECRET',
+  'COORDINATOR_SIGNUP_CODE',
 ];
-
 function validateConfig() {
   const missing = REQUIRED_ENV_VARS.filter(
     (name) => !process.env[name] || !process.env[name].trim()

@@ -1,0 +1,9 @@
+
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://hackhunt-backend.onrender.com/api/:path*"
+    }
+  ]
+}

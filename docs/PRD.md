@@ -4,7 +4,7 @@
 |---|---|
 | **Project** | A website where students find current hackathons and opportunities |
 | **Sprint focus** | DevOps |
-| **Team members** | Issac, Sera, Joshua |
+| **Team members** | Issac, Sera |
 
 ---
 
@@ -98,7 +98,7 @@ The college and the innovation cell do not use the platform directly, but they b
 
 ### 2.5 Development team
 
-Issac, Sera and Joshua build and deploy the website in this sprint. They are not users after the project is handed over, but they are responsible for making sure it works. Their roles are listed in section 7.1.
+Issac and Sera build and deploy the website in this sprint. They are not users after the project is handed over, but they are responsible for making sure it works. Their roles are listed in section 7.1.
 
 ### 2.6 Summary of roles and responsibilities
 
@@ -109,7 +109,7 @@ Issac, Sera and Joshua build and deploy the website in this sprint. They are not
 | Backup coordinator | Admin user (backup) | Do the coordinator's work when the coordinator is not available. | The board stays up to date at all times. |
 | Faculty / club advisors | Approvers | Review the PRD and the final demo, approve the project, and confirm who the coordinator is. | Confidence that the information is accurate and official. |
 | College / innovation cell | Beneficiary | Support the board and share it with students. | Higher student participation and one trusted channel. |
-| Issac, Sera, Joshua | Development team | Build, test and deploy the website. | A working project delivered in this sprint. |
+| Issac, Sera | Development team | Build, test and deploy the website. | A working project delivered in this sprint. |
 
 | Who | Role | What they do or gain |
 |---|---|---|
@@ -285,11 +285,11 @@ No outside API is needed. The coordinator types in the data from official sites.
 
 ### 7.2 Task deadlines
 
-| Deadline | Issac | Sera | Joshua |
+| Deadline | Issac | Sera |
 |---|---|---|---|
-| Week 1 | Set up backend. Design PostgreSQL tables. Build add, edit, delete API. | Page wireframes. Set up frontend. Student page layout and cards. | Set up repository and branches. Write Dockerfile. Start GitHub Actions. |
-| Week 2 | Login, filter queries, security checks, sample data, backup. | Filters, search and badges. Coordinator pages connected to the API. | Docker with PostgreSQL volume. Automatic tests and build. API tests. |
-| Week 3 | Fix bugs. Restore test. Final settings. | Fix bugs. Final design checks on phone and laptop. | Deploy online. User testing. README and demo practice. |
+| Week 1 | Set up backend. Design PostgreSQL tables. Build add, edit, delete API. | Page wireframes. Set up frontend. Student page layout and cards.Set up repository and branches. Write Dockerfile. Start GitHub Actions.  | 
+| Week 2 | Login, filter queries, security checks, sample data, backup. | Docker with PostgreSQL volume. Automatic tests and build. API tests.  Filters, search and badges. Coordinator pages connected to the API. |
+| Week 3 | Fix bugs. Restore test. Final settings.Deploy online. User testing. README and demo practice. | Fix bugs. Final design checks on phone and laptop. | 
 
 ### 7.3 Testing plan
 

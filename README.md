@@ -343,3 +343,39 @@ The project board tracks development tasks, team responsibilities, testing, depl
 ## 9. Scope and Limitations
 
 HackHunt focuses on manually curated hackathon opportunities. Automated scraping, personalized AI recommendations, email or SMS alerts, in-app registration for listed opportunities, and a separate mobile application are outside the scope of this sprint.
+
+## 10. Screenshots
+
+Screenshots of the application are provided below to demonstrate its interface and main workflows.
+
+1. Signup Page
+
+<img width="1917" height="949" alt="image" src="https://github.com/user-attachments/assets/f1c8a9f0-0934-4ff6-a967-edc00328cef2" />
+
+
+
+2. Student Signup
+
+<img width="1918" height="951" alt="image" src="https://github.com/user-attachments/assets/afd9aef6-b41f-47f8-b908-e738bbc1998b" />
+
+
+
+3. Coordinator Signup
+
+<img width="1917" height="945" alt="image" src="https://github.com/user-attachments/assets/ca617f35-0109-4f5c-89ad-5cd2d55f1ca5" />
+
+
+4. Student Opportunity Board
+
+<img width="934" height="440" alt="image" src="https://github.com/user-attachments/assets/b739eb14-ce19-462b-b71e-59469bd5d885" />
+
+
+5. Opportunity Details
+
+<img width="934" height="440" alt="image" src="https://github.com/user-attachments/assets/68695224-cf83-46f4-a2f0-7cc32ea3e4c6" />
+
+
+6. Coordinator Dashboard
+
+<img width="1864" height="859" alt="image" src="https://github.com/user-attachments/assets/fb60b494-5bb4-4cc6-a229-694af341d64d" />
+

@@ -325,7 +325,7 @@ The check uses pattern matching and cannot identify every possible secret. Encod
 
 ## 7. Demo Link
 
-**Live Demo:** [Deployed URL]
+**Live Demo:** [https://hackhunt-frontend-ml1q.onrender.com/]
 
 The demo should demonstrate:
 

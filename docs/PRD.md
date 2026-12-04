@@ -275,21 +275,21 @@ No outside API is needed. The coordinator types in the data from official sites.
 
 ## 7. Delivery and Validation Plan
 
+
 ### 7.1 Team responsibilities
 
 | Team member | Area | Work |
 |---|---|---|
-| Sera | Frontend | Student page, cards, filters and search, warning tags, coordinator login page and forms, connect all pages to the API. |
-| Issac | Backend and Database | API, login, input checks, security, health check. PostgreSQL tables, saved storage, sample data and backup. |
-| Joshua | DevOps, Testing and Docs | Docker and settings, GitHub Actions pipeline, deployment, API and UI tests, user testing, README and demo guide. |
+| Sera | Frontend and Integration | Student page, cards, filters and search, warning tags, coordinator login page and forms, connect frontend pages to the API. |
+| Issac | Backend, Database and DevOps | API, login, input checks, security, health check, PostgreSQL tables, saved storage, sample data and backup, Docker and settings, GitHub Actions pipeline, deployment, API and UI tests, user testing, README and demo guide. |
 
 ### 7.2 Task deadlines
 
 | Deadline | Issac | Sera |
-|---|---|---|---|
-| Week 1 | Set up backend. Design PostgreSQL tables. Build add, edit, delete API. | Page wireframes. Set up frontend. Student page layout and cards.Set up repository and branches. Write Dockerfile. Start GitHub Actions.  | 
-| Week 2 | Login, filter queries, security checks, sample data, backup. | Docker with PostgreSQL volume. Automatic tests and build. API tests.  Filters, search and badges. Coordinator pages connected to the API. |
-| Week 3 | Fix bugs. Restore test. Final settings.Deploy online. User testing. README and demo practice. | Fix bugs. Final design checks on phone and laptop. | 
+|---|---|---|
+| Week 1 | Set up backend. Design PostgreSQL tables. Build add, edit, delete API. Set up repository and branches. Write Dockerfile. Start GitHub Actions. | Page wireframes. Set up frontend. Student page layout and cards. |
+| Week 2 | Login, security checks, sample data, backup. Docker with PostgreSQL volume. Automatic tests and build. API tests. | Filters, search and badges. Coordinator pages connected to the API. |
+| Week 3 | Fix bugs. Restore test. Final settings. Deploy online. README and demo practice. | Fix bugs. Final design checks on phone and laptop. User testing and demo practice. |
 
 ### 7.3 Testing plan
 
